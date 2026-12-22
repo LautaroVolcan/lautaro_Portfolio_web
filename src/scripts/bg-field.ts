@@ -29,6 +29,7 @@ uniform float u_scroll;  // css px
 uniform int u_mode;
 uniform sampler2D u_atlas;
 uniform float u_nGlyphs;
+uniform float u_gain;    // 1 on the home page, lower on reading pages
 out vec4 o;
 
 const vec3 WINE = vec3(0.36, 0.13, 0.16);
@@ -48,7 +49,7 @@ void main() {
   vec2 pp = sp + vec2(0.0, u_scroll * 0.35);          // the pattern scrolls a little slower than the page
   vec2 dm = sp - u_mouse.xy;
   float dist = length(dm);
-  float near = exp(-dist * dist / (2.0 * 160.0 * 160.0)) * u_mouse.z;
+  float near = exp(-dist * dist / (2.0 * 140.0 * 140.0)) * u_mouse.z;
   float t = u_time;
   vec3 col = vec3(0.0);
   float a = 0.0;
@@ -59,15 +60,15 @@ void main() {
     vec2 id = floor(pp / cell);
     vec2 lc = fract(pp / cell);
     float seed = hash(id);
-    float shown = step(seed, 0.22 + 0.7 * near);
+    float shown = step(seed, 0.16 + 0.4 * near);
     float rate = mix(0.12, 14.0, near);
     float g = floor(hash(id + floor(t * rate + seed * 10.0)) * u_nGlyphs);
     vec2 guv = (lc - 0.5) * 1.15 + 0.5;
     float ink = 0.0;
     if (guv.x > 0.0 && guv.x < 1.0 && guv.y > 0.0 && guv.y < 1.0) ink = texture(u_atlas, vec2((g + guv.x) / u_nGlyphs, guv.y)).r;
-    float far = 0.07 + 0.05 * step(0.97, hash(id + floor(t * 0.5)));   // the odd glyph flickers on its own
-    a = ink * shown * mix(far, 0.85, near);
-    col = mix(CREAM, RED, smoothstep(0.25, 0.8, near) * step(0.45, hash(id * 1.3 + floor(t * rate))));
+    float far = 0.035 + 0.04 * step(0.975, hash(id + floor(t * 0.5)));  // the odd glyph flickers on its own
+    a = ink * shown * mix(far, 0.32, near);
+    col = mix(CREAM, RED, smoothstep(0.3, 0.85, near) * step(0.6, hash(id * 1.3 + floor(t * rate))));
   } else if (u_mode == 1) {
     // contours
     vec2 q = pp + (dist > 0.0 ? dm / dist : vec2(0.0)) * near * 46.0;
@@ -108,6 +109,7 @@ void main() {
     a = max(a, clamp(cross, 0.0, 1.0) * mix(0.22, 0.95, near));
     col = mix(mix(WINE * 2.2, CREAM, 0.3), RED, near * step(0.5, cross + near * 0.6));
   }
+  a *= u_gain;
   o = vec4(col * a, a);
 }`;
 
@@ -119,6 +121,8 @@ export function initBgField(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // full strength behind the hero; quieter on pages that are mostly reading (projects)
+  const gain = document.querySelector('[data-robot-hero]') ? 1 : 0.5;
 
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;
@@ -140,7 +144,7 @@ export function initBgField(canvas: HTMLCanvasElement) {
   const U = (n: string) => gl.getUniformLocation(prog, n);
   const u = {
     res: U('u_res'), dpr: U('u_dpr'), mouse: U('u_mouse'), time: U('u_time'), scroll: U('u_scroll'),
-    mode: U('u_mode'), atlas: U('u_atlas'), n: U('u_nGlyphs'),
+    mode: U('u_mode'), atlas: U('u_atlas'), n: U('u_nGlyphs'), gain: U('u_gain'),
   };
   const vao = gl.createVertexArray();
 
@@ -205,6 +209,7 @@ export function initBgField(canvas: HTMLCanvasElement) {
     gl.bindTexture(gl.TEXTURE_2D, atlas);
     gl.uniform1i(u.atlas, 0);
     gl.uniform1f(u.n, GLYPHS.length);
+    gl.uniform1f(u.gain, gain);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!reduce || Math.abs(st.k) > 0.01) kick();
   };

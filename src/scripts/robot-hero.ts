@@ -10,6 +10,8 @@
 // The canvas is transparent around the bust, so the page background (bg-field.ts) shows through.
 // Without WebGL2, with "reduce motion" or with data saver, the static <img> in the markup stays and nothing runs.
 
+import { computeCover, HEAD, IMG } from './robot-frame';
+
 type Feature = { id: string; box: [number, number, number, number]; depth: number };
 
 // Boxes in the source photo, normalised 0–1 (photo is 2720×1530; the bust sits in the right third).
@@ -24,8 +26,6 @@ const FEATURES: Feature[] = [
   { id: 'CROWN', box: [0.7, 0.05, 0.86, 0.2], depth: 0.78 },
 ];
 
-const IMG = { w: 2720, h: 1530 };
-const HEAD = { x: 0.765, y: 0.3 }; // head centre in the photo
 const BUST = { x0: 0.58, y0: 0.02, x1: 0.97, y1: 0.95 }; // rough bounds of the bust, for the cursor tracker
 const PARALLAX = 0.018; // photo-UV shift per unit of depth at full mouse deflection
 const LINGER = 650; // ms a box stays after the cursor leaves its part
@@ -102,6 +102,7 @@ void main() {
   float thr = mix(0.5, 1.05, u_dissolve);
   float alpha = dm.g * smoothstep(thr, thr + 0.1, dm.b + (nz - 0.5) * 0.45);
   alpha *= 1.0 - smoothstep(u_cover.w - 160.0, u_cover.w, sp.y);   // the bust is cut at the bottom: fade it
+  alpha *= smoothstep(1.0, 0.97, iu.x);                             // and at the photo's right edge, just in case
   o = vec4(ph * u_dim * alpha, alpha);                              // premultiplied
 }`;
 
@@ -177,22 +178,10 @@ export function initRobotHero(section: HTMLElement) {
     hud.width = Math.round(state.W * hd);
     hud.height = Math.round(state.H * hd);
 
-    const { W, H } = state;
-    if (!state.mobile) {
-      // like object-fit: cover; object-position: right 30%
-      state.maxY = H;
-      const s = Math.max(W / IMG.w, H / IMG.h);
-      const y = (H - IMG.h * s) * 0.3;
-      state.cover = { s, x: W - IMG.w * s, y, bottom: y + IMG.h * s };
-    } else {
-      // phones: the head on top, centred, fading out at the neck; the copy goes below it.
-      // (the still image in global.css uses the same numbers)
-      const s = Math.min((H * 0.4) / (0.8 * IMG.h), (W * 0.62) / (0.31 * IMG.w));
-      const y = 80 - 0.03 * IMG.h * s;
-      const copy = section.querySelector('.hero__copy')?.getBoundingClientRect();
-      state.maxY = copy ? copy.top - r.top - 14 : H;
-      state.cover = { s, x: W * 0.5 - HEAD.x * IMG.w * s, y, bottom: Math.min(y + 0.86 * IMG.h * s, state.maxY + 60) };
-    }
+    const c = computeCover(section);
+    state.mobile = c.mobile;
+    state.maxY = c.maxY;
+    state.cover = { s: c.s, x: c.x, y: c.y, bottom: c.bottom };
   };
 
   // photo-normalised point -> css px on screen, including the parallax for its depth

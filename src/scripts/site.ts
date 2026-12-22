@@ -95,10 +95,18 @@ if (window.matchMedia('(hover: hover)').matches) {
 // --- Hero: the robot in WebGL (home only) ----------------------------------------------------
 
 import { initRobotHero } from './robot-hero';
+import { placeStill } from './robot-frame';
 import { initDecode } from './decode';
 import { initBgField } from './bg-field';
 
 const heroEl = document.querySelector<HTMLElement>('[data-robot-hero]');
+if (heroEl) {
+  // the still photo uses the same framing as the WebGL robot (and is all you see without WebGL / with reduced motion)
+  placeStill(heroEl);
+  let st = 0;
+  window.addEventListener('resize', () => { clearTimeout(st); st = window.setTimeout(() => placeStill(heroEl), 120); });
+  document.fonts?.ready.then(() => placeStill(heroEl));
+}
 // @ts-expect-error: not in every TS lib yet
 if (heroEl && !reduceMotion && !navigator.connection?.saveData) {
   // start after first paint, so it never delays the hero (the still image covers until then)

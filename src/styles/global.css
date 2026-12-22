@@ -613,12 +613,19 @@ img[data-zoom]:hover { filter: brightness(1.06); }
 .hero__gl, .hero__hud { inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .hero-gl-on .hero__gl, .hero-gl-on .hero__hud { opacity: 1; }
 .hero-gl-on .hero__still { opacity: 0; transition: opacity 1.2s var(--ease); }
-/* the still: same framing as the canvas (cover, anchored right, 30% from the top) */
+/* the still: placed by robot-frame.ts (same framing as the canvas) and cut to the robot's silhouette,
+   so the page background shows around it. The CSS numbers are only the first guess before the script runs. */
 .hero__still {
-  inset: 0; width: 100%; height: 100%; max-width: none;
-  object-fit: cover; object-position: right 30%;
-  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  --w: calc((100svh - 128px) * 1.8327);
+  width: var(--w); height: auto; max-width: none;
+  left: calc(72vw - var(--w) * 0.78); top: calc(100svh - 20px - var(--w) * 0.5625);
+  --fade-end: 100%;
+  -webkit-mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 160px), transparent var(--fade-end));
+  mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 160px), transparent var(--fade-end));
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 /* film vignette over the hero; the left side stays dark for the copy */
 .hero::after {
@@ -639,7 +646,7 @@ html[lang='es'] .hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.3rem); }
 .hero__lead { max-width: 34rem; margin: 1.75rem 0 0; color: var(--text-2); font-size: clamp(1.02rem, 0.4vw + 0.95rem, 1.2rem); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
 
-.hero__bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.75rem; }
+.hero__bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--sheet-r) + 1.25rem); }
 .hero__bar .wrap { display: flex; justify-content: space-between; align-items: center; color: rgba(243, 221, 212, 0.75); }
 .hero__bar a { text-decoration: none; }
 .hero__bar a:hover { color: #fff; }
@@ -650,14 +657,11 @@ html[lang='es'] .hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.3rem); }
 /* phones: the head sits on top, the copy below it */
 @media (max-width: 899px) {
   .hero { justify-content: flex-end; padding-bottom: 5.5rem; }
-  .hero__still { /* same framing as robot-hero.ts on phones: head on top, centred, fading at the neck */
+  .hero__still:not(.is-placed) { /* first guess on phones, before robot-frame.ts runs */
     --w: min(88.9svh, 200vw);
-    inset: auto; object-fit: fill;
-    width: var(--w); height: auto;
     left: calc(50vw - var(--w) * 0.765);
     top: calc(80px - var(--w) * 0.5625 * 0.03);
-    -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent 86%);
-    mask-image: linear-gradient(180deg, #000 66%, transparent 86%);
+    --fade-end: calc(var(--w) * 0.5625 * 0.8);
   }
   .hero::after { background: radial-gradient(120% 80% at 50% 25%, transparent 50%, rgba(0, 0, 0, 0.5) 100%); }
   .hero__actions .btn--ghost { display: none; }
@@ -717,3 +721,27 @@ body::after { /* grain: a noise tile, jumped around in steps so it flickers like
   padding: 0.45rem 0.9rem; cursor: pointer;
 }
 .bg-demo button[aria-pressed='true'] { color: var(--fg); border-color: var(--red); background: rgba(178, 55, 48, 0.18); }
+
+/* ==========================================================================
+   Sections as sheets: each one is an opaque panel with rounded top corners that slides over the one before,
+   so the change from one section to the next is clear (and the glyph background only lives behind the hero).
+   ========================================================================== */
+
+:root { --sheet-r: 28px; }
+@media (max-width: 640px) { :root { --sheet-r: 20px; } }
+.hero { padding-bottom: var(--sheet-r); }
+@media (max-width: 899px) { .hero { padding-bottom: calc(5.5rem + var(--sheet-r)); } }
+.section {
+  position: relative;
+  border-top: 0;
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--sheet, #100a0b);
+  border-top: 1px solid rgba(243, 221, 212, 0.12);
+  box-shadow:
+    0 -30px 60px -30px rgba(0, 0, 0, 0.85);
+}
+#work { --sheet: #170c0f; }
+#about { --sheet: #0e0809; }
+#contact { --sheet: #180d10; }
+.site-footer { background: #0d0809; }
