@@ -101,7 +101,7 @@ void main() {
   float nz = fbm(sp / 26.0 + vec2(u_time * 0.12, -u_time * 0.18));
   float thr = mix(0.5, 1.05, u_dissolve);
   float alpha = dm.g * smoothstep(thr, thr + 0.1, dm.b + (nz - 0.5) * 0.45);
-  alpha *= 1.0 - smoothstep(u_cover.w - 160.0, u_cover.w, sp.y);   // the bust is cut at the bottom: fade it
+  alpha *= 1.0 - smoothstep(u_cover.w - 220.0, u_cover.w, sp.y);   // fade into the bottom of the hero
   alpha *= smoothstep(1.0, 0.97, iu.x);                             // and at the photo's right edge, just in case
   o = vec4(ph * u_dim * alpha, alpha);                              // premultiplied
 }`;

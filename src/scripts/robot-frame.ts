@@ -6,7 +6,8 @@
 
 export const IMG = { w: 2720, h: 1530 };
 export const HEAD = { x: 0.765, y: 0.3 }; // head centre in the photo
-const BUST = { x0: 0.58, x1: 0.98, cx: 0.78 }; // horizontal extent of the bust in the photo
+const HEAD_SPAN = { x0: 0.61, x1: 0.935 }; // ear to ear in the photo
+const SCALE = 1.22; // how much larger than the 'whole bust fits' size
 const HEAD_TOP = 0.03; // top of the head in the photo
 const HEADER_H = 72;
 
@@ -19,19 +20,19 @@ export function computeCover(section: HTMLElement): Cover {
 
   if (W >= 900) {
     const copyRight = copy ? copy.right - r.left : W * 0.45;
-    const top = HEADER_H + 36;
-    const bottomGap = 20;                                    // the shoulders finish fading just above the edge
-    let s = (H - bottomGap - top) / ((1 - HEAD_TOP) * IMG.h); // head top at `top`, photo bottom at the edge
+    const top = HEADER_H + 36;                                // top of the head, with air under the header
+    // base fit (whole bust in the hero), then a bit larger so the shoulders run out of the frame
+    // and it reads as a figure, not a bust on a plinth
+    let s = ((H - 20 - top) / ((1 - HEAD_TOP) * IMG.h)) * SCALE;
     const free = W - copyRight - 40;
-    s = Math.min(s, free / ((1 - BUST.x0) * IMG.w));        // never under the copy (bust left edge to the photo's right edge)
+    s = Math.min(s, free / ((HEAD_SPAN.x1 - HEAD_SPAN.x0 + 0.12) * IMG.w)); // the head (plus some air) never under the copy
     const iw = IMG.w * s;
-    const half = (BUST.cx - BUST.x0) * iw;
-    const lo = copyRight + 40 + half, hi = W - 8 - (BUST.x1 - BUST.cx) * iw;
-    const cx = Math.min(hi, Math.max(lo, (copyRight + W) / 2 + W * 0.02));
+    const cx = Math.max(copyRight + 40 + (HEAD.x - HEAD_SPAN.x0 + 0.06) * iw, (copyRight + W) / 2 + W * 0.03);
     // the right shoulder runs off the photo's edge: keep that edge off-screen so it never shows as a cut
-    const x = Math.max(cx - BUST.cx * iw, W - iw);
-    const y = H - bottomGap - IMG.h * s;
-    return { s, x, y, bottom: H - bottomGap, maxY: H, mobile: false };
+    const x = Math.max(cx - HEAD.x * iw, W + 24 - iw);
+    const y = top - HEAD_TOP * IMG.h * s;
+    // fade out at the bottom of the hero, or at the bottom of the photo if the hero is taller than it
+    return { s, x, y, bottom: Math.min(H, y + IMG.h * s), maxY: H, mobile: false };
   }
 
   const s = Math.min((H * 0.4) / (0.8 * IMG.h), (W * 0.62) / (0.31 * IMG.w));

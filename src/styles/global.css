@@ -620,13 +620,17 @@ img[data-zoom]:hover { filter: brightness(1.06); }
   width: var(--w); height: auto; max-width: none;
   left: calc(72vw - var(--w) * 0.78); top: calc(100svh - 20px - var(--w) * 0.5625);
   --fade-end: 100%;
-  -webkit-mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 160px), transparent var(--fade-end));
-  mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 160px), transparent var(--fade-end));
+  -webkit-mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 220px), transparent var(--fade-end));
+  mask-image: url(/hero/robot-mask.png), linear-gradient(180deg, #000 calc(var(--fade-end) - 220px), transparent var(--fade-end));
   -webkit-mask-size: 100% 100%, 100% 100%;
   mask-size: 100% 100%, 100% 100%;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+  opacity: 0; /* shown once robot-frame.ts has placed it, so it never jumps */
 }
+.hero__still.is-placed { opacity: 1; transition: opacity 0.5s var(--ease); }
+html:not(.js) .hero__still { opacity: 1; }
+.hero-gl-on .hero__still.is-placed { opacity: 0; transition: opacity 1.2s var(--ease); }
 /* film vignette over the hero; the left side stays dark for the copy */
 .hero::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
