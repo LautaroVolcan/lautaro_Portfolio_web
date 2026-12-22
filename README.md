@@ -68,9 +68,11 @@ Texto principal del proyecto en Markdown: contexto → enfoque → resultado. Pu
 | Textos de About, experiencia, capabilities, redes, link al CV y al reel | `src/data/site.ts` |
 | Proyectos | `src/content/projects/*.md` |
 | Estilos (colores, tipografías, layout) | `src/styles/global.css` |
-| Hero | `src/components/Hero.astro` |
+| Hero (texto) | `src/components/Hero.astro` y `hero` en `src/data/site.ts` / `site.es.ts` |
+| Hero (robot en WebGL) | `src/scripts/robot-hero.ts` |
 | Página de proyecto | `src/pages/work/[slug].astro` |
-| Favicons, imagen para compartir (`og-image.jpg`), video del hero | `public/` |
+| Favicons, imagen para compartir (`og-image.jpg`) | `public/` |
+| Robot del hero (foto 2400/1280 px y mapa de profundidad) | `public/hero/` |
 
 Para el reel: pega el link en `reel` dentro de `src/data/site.ts` y aparece el botón "Watch reel" en el hero.
 
@@ -80,6 +82,15 @@ Para el reel: pega el link en `reel` dentro de `src/data/site.ts` y aparece el b
 - `heading`: título de sección dentro del proyecto (`label`, `title`, `text`).
 - `nodes`: diagrama tipo tablero de nodos (columnas de izquierda a derecha, cada una con miniaturas). Ver `eight.md`.
 - `caseStudy` en el frontmatter: `kind` (client / spec / pitch / concept), `brief`, `challenge`, `idea`, `process`, `deliverables`, `results`, `credits`. Ejemplo completo en `_case-study-example.md`.
+
+## El hero (robot)
+
+- Foto de frente del robot (Magnific, creation `P3jhfPN42C`) y su mapa de profundidad, en `public/hero/`.
+  `robot-depth.png` lleva tres canales: R = profundidad suavizada, G = máscara del robot, B = máscara muy desenfocada (sirve como distancia al borde).
+- `robot-hero.ts` (WebGL2): parallax con la profundidad que sigue al mouse, brillo que sigue al cursor, humo que sale de los bordes del busto (buffer de feedback), recuadros de tracking con coordenadas, y el robot se deshace al hacer scroll.
+- Los recuadros están en `FEATURES` (coordenadas 0–1 sobre la foto). Si cambia la foto, hay que moverlos.
+- Sin WebGL2, con "reducir movimiento" o con ahorro de datos se ve la foto fija.
+- Croscat studio aparece en About y en el footer: `studio` en `src/data/site.ts` / `site.es.ts`.
 
 ## Español (/es/)
 
