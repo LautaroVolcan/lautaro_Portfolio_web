@@ -2,7 +2,7 @@
 //
 //  1. Depth parallax: the photo is re-sampled through its depth map, so the head turns a few degrees with the mouse.
 //     A soft specular highlight from the depth normals follows the cursor across the chrome.
-//  2. Smoke: a half-resolution feedback buffer. Every frame it is advected along a curl-noise flow and fades a little;
+//  2. Smoke: a low-resolution feedback buffer. Every frame it is advected along a curl-noise flow and fades a little;
 //     the robot's edges (and, on scroll, its whole body) feed it with the photo's own colours, so the bust frays into
 //     filaments that drift up and away (after "Anima", Santiago Sares).
 //  3. Tracking HUD (2D canvas on top): thin boxes lock onto the visors, mouth, ears, neck and crown, with coordinates,
@@ -55,6 +55,7 @@ float vnoise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
 float fbm(vec2 p) { return vnoise(p) * 0.6 + vnoise(p * 2.03 + 7.1) * 0.3 + vnoise(p * 4.1 + 3.3) * 0.1; }
+float fbm2(vec2 p) { return vnoise(p) * 0.67 + vnoise(p * 2.03 + 7.1) * 0.33; }
 
 // Photo UV after depth parallax (two fixed-point steps: enough for a few degrees of turn).
 vec2 parallaxUV(vec2 uv) {
@@ -78,8 +79,8 @@ out vec4 o;
 
 vec2 curl(vec2 p) {
   float e = 0.08;
-  float n1 = fbm(p + vec2(0, e)), n2 = fbm(p - vec2(0, e));
-  float n3 = fbm(p + vec2(e, 0)), n4 = fbm(p - vec2(e, 0));
+  float n1 = fbm2(p + vec2(0, e)), n2 = fbm2(p - vec2(0, e));
+  float n3 = fbm2(p + vec2(e, 0)), n4 = fbm2(p - vec2(e, 0));
   return vec2(n1 - n2, -(n3 - n4)) / (2.0 * e);
 }
 
@@ -105,20 +106,20 @@ void main() {
   // Emission: robot pixels whose neighbour downstream is outside the robot (edges facing the flow)
   vec2 iu = toImg(sp);
   vec4 em = vec4(0.0);
-  if (inImg(iu)) {
+  if (inImg(iu) && texture(u_depth, iu).b > 0.01) {
     vec2 pu = parallaxUV(iu);
     vec3 dm = texture(u_depth, pu).rgb;
     vec2 ahead = toImg(sp + normalize(vel + 1e-4) * 14.0);
     float mAhead = texture(u_depth, parallaxUV(ahead)).g;
     float edge = dm.g * (1.0 - mAhead);
     float gate = smoothstep(0.6, 0.74, fbm(sp / 13.0 + vec2(t * 0.9, t * 0.35)));
-    float inside = dm.g * smoothstep(0.35, 0.95, u_dissolve + (fbm(sp / 22.0 - t * 0.3) - 0.5) * 0.9) * u_dissolve;
+    float inside = u_dissolve > 0.01 ? dm.g * smoothstep(0.35, 0.95, u_dissolve + (fbm2(sp / 22.0 - t * 0.3) - 0.5) * 0.9) * u_dissolve : 0.0;
     float bottomFade = 1.0 - smoothstep(u_cover.w - 140.0, u_cover.w, sp.y);
     float e = (edge * gate * 1.1 + inside * 0.6) * bottomFade;
     vec3 ph = texture(u_photo, pu).rgb;
     float l = dot(ph, vec3(0.299, 0.587, 0.114));
     // silky smoke: cream where the chrome is bright, wine where it's dark, a bit of the photo's own colour
-    vec3 col = mix(vec3(0.34, 0.12, 0.13), vec3(0.93, 0.86, 0.82), smoothstep(0.06, 0.6, l));
+    vec3 col = mix(vec3(0.3, 0.13, 0.14), vec3(0.93, 0.87, 0.84), smoothstep(0.05, 0.55, l));
     col = mix(col, ph, 0.3);
     em = vec4(col * e, e);
   }
@@ -142,7 +143,7 @@ void main() {
   vec2 iu = toImg(sp);
   // smoke sits behind the bust: it shows around it and through the frayed edges
   vec4 s = texture(u_smoke, vec2(sp.x / u_res.x, 1.0 - sp.y / u_res.y));
-  vec3 back = bg + s.rgb * 1.15 * u_dim;
+  vec3 back = bg + s.rgb * 0.95 * u_dim;
   vec3 col = back;
 
   // focus boxes: sharper/brighter inside, the rest of the bust slightly dimmed
@@ -153,7 +154,7 @@ void main() {
     inBox = max(inBox, a * u_rectOn[i]);
   }
 
-  if (inImg(iu)) {
+  if (inImg(iu) && texture(u_depth, iu).b > 0.005) {
     vec2 pu = parallaxUV(iu);
     vec3 dm = texture(u_depth, pu).rgb;
     vec3 ph = texture(u_photo, pu).rgb;
@@ -297,7 +298,7 @@ export function initRobotHero(section: HTMLElement) {
       state.maxY = copy ? copy.top - r.top - 14 : H;
       state.cover = { s, x: W * 0.5 - HEAD.x * IMG.w * s, y, bottom: Math.min(y + 0.86 * IMG.h * s, state.maxY + 60) };
     }
-    const nw = Math.max(2, Math.round(W * 0.5)), nh = Math.max(2, Math.round(H * 0.5));
+    const nw = Math.max(2, Math.round(W * 0.42)), nh = Math.max(2, Math.round(H * 0.42));
     if (nw !== simW || nh !== simH) {
       smoke.forEach((t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
       simW = nw; simH = nh;
