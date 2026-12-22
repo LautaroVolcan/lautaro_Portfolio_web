@@ -5,7 +5,7 @@
 //  2. Tracking boxes (2D canvas on top), only on hover: point at the visors, mouth, ears or neck and a box locks
 //     onto that part with its ID and coordinates; it lets go a moment after the cursor leaves. Inside an active box
 //     the photo stays bright and the rest of the bust dims a little. On touch screens, a tap does the same.
-//  3. The bust's edges fray with noise: it condenses on load and comes apart (and dims) as you scroll.
+//  3. It fades in on load; on scroll it dims and recedes slightly (CSS transform on the canvases).
 //
 // The canvas is transparent around the bust, so the page background (bg-field.ts) shows through.
 // Without WebGL2, with "reduce motion" or with data saver, the static <img> in the markup stays and nothing runs.
@@ -44,7 +44,7 @@ uniform float u_dpr;
 uniform vec4 u_cover;      // scale, offsetX, offsetY (css px), bottom-fade end (css px)
 uniform vec2 u_par;        // parallax, -1..1
 uniform float u_time;
-uniform float u_dissolve;  // 0 at rest; rises during the intro and on scroll
+uniform float u_fade;      // 0..1 opacity (fade-in on load)
 uniform float u_dim;       // overall brightness (scroll, mobile)
 uniform vec3 u_light;      // css px of the light (cursor) + strength
 uniform vec4 u_rects[${MAX_RECTS}]; // active tracker boxes, css px (x0, y0, x1, y1)
@@ -55,13 +55,6 @@ uniform sampler2D u_depth; // r: depth (blurred), g: mask, b: wide-blurred mask 
 out vec4 o;
 
 vec2 toImg(vec2 sp) { return (sp - u_cover.yz) / (u_cover.x * vec2(${IMG.w}.0, ${IMG.h}.0)); }
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-float fbm(vec2 p) { return vnoise(p) * 0.6 + vnoise(p * 2.03 + 7.1) * 0.3 + vnoise(p * 4.1 + 3.3) * 0.1; }
 vec2 parallaxUV(vec2 uv) {
   float d = texture(u_depth, uv).r;
   vec2 q = uv - u_par * ${PARALLAX} * (d - 0.55);
@@ -97,10 +90,7 @@ void main() {
   }
   ph *= mix(1.0 - 0.16 * u_anyBox, 1.1, inBox);
 
-  // frayed edges: the wide-blurred mask works as distance-to-edge; noise eats the outer band
-  float nz = fbm(sp / 26.0 + vec2(u_time * 0.12, -u_time * 0.18));
-  float thr = mix(0.5, 1.05, u_dissolve);
-  float alpha = dm.g * smoothstep(thr, thr + 0.1, dm.b + (nz - 0.5) * 0.45);
+  float alpha = dm.g * u_fade;
   alpha *= 1.0 - smoothstep(u_cover.w - 220.0, u_cover.w, sp.y);   // fade into the bottom of the hero
   alpha *= smoothstep(1.0, 0.97, iu.x);                             // and at the photo's right edge, just in case
   o = vec4(ph * u_dim * alpha, alpha);                              // premultiplied
@@ -345,11 +335,10 @@ export function initRobotHero(section: HTMLElement) {
     state.light.x = lerp(state.light.x || lx, lx, 0.1);
     state.light.y = lerp(state.light.y || ly, ly, 0.1);
 
-    // intro: the bust condenses from its frayed edge; scroll: it comes apart again and dims
-    const intro = Math.min(1, t / 2.2);
+    // intro: a plain fade-in; scroll: dims (and recedes via CSS)
+    const fade = easeOut(Math.min(1, t / 1.2));
     const s = state.scroll;
-    const dissolve = Math.max((1 - easeOut(intro)) * 0.95, s * 1.1);
-    const dim = (state.mobile ? 0.9 : 1) * (1 - s * 0.6);
+    const dim = (state.mobile ? 0.9 : 1) * (1 - s * 0.65);
 
     updateTrackers(now);
     const rects = drawHud(now, Math.max(0, 1 - s * 2.2) * Math.min(1, t / 1.2));
@@ -365,7 +354,7 @@ export function initRobotHero(section: HTMLElement) {
     gl.uniform4f(u.u_cover, state.cover.s, state.cover.x, state.cover.y, state.cover.bottom);
     gl.uniform2f(u.u_par, state.par.x, state.par.y);
     gl.uniform1f(u.u_time, t);
-    gl.uniform1f(u.u_dissolve, dissolve);
+    gl.uniform1f(u.u_fade, fade);
     gl.uniform1f(u.u_dim, dim);
     gl.uniform3f(u.u_light, state.light.x, state.light.y, 0.35 + 0.65 * (active ? 1 : 0));
     const rv = new Float32Array(MAX_RECTS * 4), ro = new Float32Array(MAX_RECTS);
@@ -422,6 +411,7 @@ export function initRobotHero(section: HTMLElement) {
   const onScroll = () => {
     const r = section.getBoundingClientRect();
     state.scroll = Math.min(1, Math.max(0, -r.top / (r.height * 0.85)));
+    section.style.setProperty('--hero-scroll', state.scroll.toFixed(3));
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 

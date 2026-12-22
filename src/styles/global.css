@@ -612,6 +612,8 @@ img[data-zoom]:hover { filter: brightness(1.06); }
 .hero__still, .hero__gl, .hero__hud { position: absolute; z-index: -1; pointer-events: none; }
 .hero__gl, .hero__hud { inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .hero-gl-on .hero__gl, .hero-gl-on .hero__hud { opacity: 1; }
+/* scroll: the robot recedes a little (the shader dims it) */
+.hero__gl, .hero__hud { transform: scale(calc(1 - var(--hero-scroll, 0) * 0.06)) translateY(calc(var(--hero-scroll, 0) * -40px)); transform-origin: 70% 35%; }
 .hero-gl-on .hero__still { opacity: 0; transition: opacity 1.2s var(--ease); }
 /* the still: placed by robot-frame.ts (same framing as the canvas) and cut to the robot's silhouette,
    so the page background shows around it. The CSS numbers are only the first guess before the script runs. */
