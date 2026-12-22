@@ -595,6 +595,7 @@ export function initRobotHero(section: HTMLElement) {
   // --- start ----------------------------------------------------------------------------------
   const load = (src: string) => new Promise<HTMLImageElement>((res, rej) => {
     const im = new Image();
+    im.crossOrigin = 'anonymous'; // same-origin on the live site; lets previews served from a CDN still be used as textures
     im.decoding = 'async';
     im.onload = () => res(im);
     im.onerror = rej;
