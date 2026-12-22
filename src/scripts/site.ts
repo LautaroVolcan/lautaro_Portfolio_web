@@ -92,53 +92,23 @@ if (window.matchMedia('(hover: hover)').matches) {
   });
 }
 
-// --- Liquid gradient behind the hero and Work (home only) ------------------------------------
+// --- Hero: the robot in WebGL (home only) ----------------------------------------------------
 
-import { initFluidBackground } from './fluid-bg';
+import { initRobotHero } from './robot-hero';
+import { initDecode } from './decode';
 
-const fluidSections = Array.from(document.querySelectorAll<HTMLElement>('[data-fluid]'));
+const heroEl = document.querySelector<HTMLElement>('[data-robot-hero]');
 // @ts-expect-error: not in every TS lib yet
-if (fluidSections.length && !navigator.connection?.saveData) {
-  // start the WebGL gradient after first paint, so it never delays the hero (the CSS gradient covers until then)
-  const start = () => initFluidBackground(fluidSections);
+if (heroEl && !reduceMotion && !navigator.connection?.saveData) {
+  // start after first paint, so it never delays the hero (the still image covers until then)
+  const start = () => initRobotHero(heroEl);
   const idle = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => void) | undefined;
-  const later = () => (idle ? idle(start, { timeout: 1200 }) : setTimeout(start, 200));
+  const later = () => (idle ? idle(start, { timeout: 900 }) : setTimeout(start, 150));
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
 }
 
-// --- Hero card: tilted at rest, faces you on hover, follows the pointer a little --------------
-
-const heroCard = document.querySelector<HTMLElement>('[data-hero-card]');
-const heroSection = document.querySelector<HTMLElement>('.hero');
-if (heroCard && heroSection && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
-  const REST = { x: 5, y: -14 };
-  const cur = { x: REST.x, y: REST.y };
-  const target = { x: REST.x, y: REST.y };
-  let over = false;
-  let px = 0, py = 0;
-  let raf = 0;
-  const update = () => {
-    const base = over ? { x: 0, y: 0 } : REST;
-    target.x = base.x - py * 6;
-    target.y = base.y + px * 8;
-    cur.x += (target.x - cur.x) * 0.08;
-    cur.y += (target.y - cur.y) * 0.08;
-    heroCard.style.setProperty('--rx', `${cur.x.toFixed(2)}deg`);
-    heroCard.style.setProperty('--ry', `${cur.y.toFixed(2)}deg`);
-    raf = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > 0.02 ? requestAnimationFrame(update) : 0;
-  };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
-  heroSection.addEventListener('pointermove', (e) => {
-    const r = heroSection.getBoundingClientRect();
-    px = (e.clientX - r.left) / r.width - 0.5;
-    py = (e.clientY - r.top) / r.height - 0.5;
-    kick();
-  });
-  heroSection.addEventListener('pointerleave', () => { px = 0; py = 0; over = false; kick(); });
-  heroCard.addEventListener('pointerenter', () => { over = true; kick(); });
-  heroCard.addEventListener('pointerleave', () => { over = false; kick(); });
-}
+initDecode();
 
 // --- Work tabs: Art / Films / Commercial -------------------------------------------------------
 

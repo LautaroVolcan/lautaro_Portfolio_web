@@ -12,7 +12,15 @@ export const site = {
 
 export const hero = {
   greeting: 'Hola, soy Lautaro',
-  lines: ['Diseñador de video', 'y artista multimedia.'],
+  lines: ['Dirijo a la máquina.', 'Video, motion e imagen con IA.'],
+  lead: 'Diseñador creativo y multimedia en Barcelona. Llevo las ideas del brief a la pieza terminada: uso la IA donde suma velocidad, y la historia, el ritmo y el gusto los decido yo.',
+};
+
+export const studio = {
+  name: 'croscat studio',
+  url: 'https://lautarovolcan.github.io/croscatstudio/',
+  about: 'También llevo croscat studio, un pequeño estudio de media en Barcelona: video, webs y capacitaciones.',
+  footer: 'Fundador de croscat studio',
 };
 
 export const about = {

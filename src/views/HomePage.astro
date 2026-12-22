@@ -8,7 +8,7 @@ import { getProjects, localize } from '../lib';
 import { copy, ui, type Lang } from '../i18n';
 
 const { lang = 'en' } = Astro.props as { lang?: Lang };
-const { site, about, work, education, sections } = copy(lang);
+const { site, about, work, education, sections, studio } = copy(lang);
 const t = ui[lang];
 
 const projects = await Promise.all(
@@ -32,15 +32,15 @@ const personLd = {
 
 <Base lang={lang}>
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/video/hero-poster.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero/robot-2400.webp" imagesrcset="/hero/robot-1280.webp 1280w, /hero/robot-2400.webp 2400w" imagesizes="(max-width: 899px) 280vw, 100vw" fetchpriority="high" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personLd)} />
   </Fragment>
   <Hero lang={lang} />
 
-  <section class="section" id="work" aria-labelledby="work-title" data-fluid>
+  <section class="section" id="work" aria-labelledby="work-title">
     <div class="wrap">
       <Label n={1} text={t.selectedWork} />
-      <h2 class="section__title" id="work-title">{t.workTitle}</h2>
+      <h2 class="section__title" id="work-title"><span data-decode>{t.workTitle}</span></h2>
       <FolderDefs />
       <div class="work-tabs" role="tablist" aria-label={t.kindsOfWork} data-work-tabs hidden>
         {groups.map((g, i) => (
@@ -74,11 +74,14 @@ const personLd = {
   <section class="section" id="about" aria-labelledby="about-title">
     <div class="wrap">
       <Label n={2} text={t.about} />
-      <h2 class="section__title" id="about-title">{t.aboutTitle}</h2>
+      <h2 class="section__title" id="about-title"><span data-decode>{t.aboutTitle}</span></h2>
       <div class="about">
         <p class="about__lead" data-reveal>{about.lead}</p>
         <div class="about__body" data-reveal>
           {about.body.map((p) => <p>{p}</p>)}
+          <p class="about__studio">
+            <a href={studio.url} target="_blank" rel="noopener">{studio.about} <span aria-hidden="true">↗</span></a>
+          </p>
         </div>
       </div>
 

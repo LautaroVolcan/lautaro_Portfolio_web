@@ -5,32 +5,30 @@ const { hero, site } = copy(lang);
 const t = ui[lang];
 ---
 
-<section class="hero" aria-labelledby="hero-title" data-fluid>
-  <div class="hero__stage" data-hero-stage>
-    <figure class="hero__media">
-      <div class="hero__card" data-hero-card>
-      <video
-        data-hero-video
-        autoplay
-        loop
-        muted
-        playsinline
-        preload="auto"
-        poster="/video/hero-poster.jpg"
-        aria-hidden="true"
-      >
-        <source src="/video/hero-loop.mp4" type="video/mp4" />
-      </video>
-        <span class="hero__sheen" aria-hidden="true"></span>
-        <span class="hero__rim" aria-hidden="true"></span>
-      </div>
-    </figure>
-  </div>
+<section class="hero" aria-labelledby="hero-title" data-robot-hero data-depth="/hero/robot-depth.png">
+  <!-- the still photo shows first (and stays without WebGL2 / with reduced motion); the canvases fade in over it -->
+  <img
+    class="hero__still"
+    src="/hero/robot-2400.webp"
+    srcset="/hero/robot-1280.webp 1280w, /hero/robot-2400.webp 2400w"
+    sizes="(max-width: 899px) 280vw, 100vw"
+    width="2720"
+    height="1530"
+    alt=""
+    fetchpriority="high"
+    decoding="async"
+  />
+  <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
+  <canvas class="hero__hud" data-hero-hud aria-hidden="true"></canvas>
 
   <div class="wrap hero__inner">
-    <div>
-      <p class="hero__greeting">{hero.greeting}</p>
-      <h1 id="hero-title">{hero.lines.map((l) => <span>{l}</span>)}</h1>
+    <div class="hero__copy">
+      <p class="hero__greeting mono"><span data-decode>{hero.greeting}</span></p>
+      <h1 id="hero-title">
+        <span data-decode data-decode-delay="150">{hero.lines[0]}</span>
+        <span class="hero__light" data-decode data-decode-delay="420">{hero.lines[1]}</span>
+      </h1>
+      <p class="hero__lead">{hero.lead}</p>
       <div class="hero__actions">
         {site.reel && <a class="btn btn--red" href={site.reel} target="_blank" rel="noopener">{t.watchReel}</a>}
         <a class:list={['btn', { 'btn--red': !site.reel }]} href="#work">{t.selectedWork} <span aria-hidden="true">↓</span></a>
