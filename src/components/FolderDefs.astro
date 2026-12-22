@@ -1,41 +1,40 @@
 ---
-// Shared SVG definitions for the project folders (smoked glass, red rims), declared once per page.
+// Shared SVG definitions for the project folders (dark chrome), declared once per page.
 ---
 
 <svg class="folder-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <!-- the front panel's shape in 0–1 units, to clip the blurred glass layer -->
-    <clipPath id="fd-front-clip" clipPathUnits="objectBoundingBox">
-      <path d="M 0.088 1 Q 0.008 1 0.008 0.9 L 0.008 0.4 Q 0.008 0.3 0.088 0.3 L 0.5 0.3 Q 0.536 0.3 0.554 0.265 L 0.572 0.23 Q 0.588 0.2 0.624 0.2 L 0.912 0.2 Q 0.992 0.2 0.992 0.3 L 0.992 0.9 Q 0.992 1 0.912 1 Z" />
-    </clipPath>
-    <!-- back panel: dark smoked glass, wine at the top -->
+    <!-- back panel: dark gunmetal -->
     <linearGradient id="fd-back" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a0f13" stop-opacity="0.96" />
-      <stop offset="0.35" stop-color="#1a0a0c" stop-opacity="0.96" />
-      <stop offset="1" stop-color="#0b0708" stop-opacity="0.98" />
+      <stop offset="0" stop-color="#4a4a50" />
+      <stop offset="0.3" stop-color="#26262a" />
+      <stop offset="1" stop-color="#0e0e10" />
     </linearGradient>
-    <!-- front panel: translucent smoke over the blurred cover -->
+    <!-- front panel: dark polished chrome, a bright band across the top-left like a studio light, wine in the shadows -->
     <linearGradient id="fd-front" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3a1519" stop-opacity="0.38" />
-      <stop offset="0.5" stop-color="#1c0a0c" stop-opacity="0.5" />
-      <stop offset="1" stop-color="#0b0708" stop-opacity="0.78" />
+      <stop offset="0" stop-color="#8d8d94" />
+      <stop offset="0.14" stop-color="#5b5b62" />
+      <stop offset="0.3" stop-color="#2c2c31" />
+      <stop offset="0.52" stop-color="#3d3a3e" />
+      <stop offset="0.7" stop-color="#1b1a1d" />
+      <stop offset="1" stop-color="#2a1115" />
     </linearGradient>
-    <radialGradient id="fd-sheen" cx="0.22" cy="0.3" r="0.7">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16" />
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.03" />
+    <radialGradient id="fd-sheen" cx="0.2" cy="0.28" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05" />
       <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
     </radialGradient>
-    <!-- rims: brand red, brightest at the top-left, like light catching the edge of the glass -->
+    <!-- chrome rims: bright on the left/top, fading to the right -->
     <linearGradient id="fd-rim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff7a6e" stop-opacity="1" />
-      <stop offset="0.35" stop-color="#d2473f" stop-opacity="0.95" />
-      <stop offset="0.75" stop-color="#b23730" stop-opacity="0.55" />
-      <stop offset="1" stop-color="#d2473f" stop-opacity="0.85" />
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.7" />
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.25" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.6" />
     </linearGradient>
     <linearGradient id="fd-side" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d2473f" stop-opacity="0.9" />
-      <stop offset="0.5" stop-color="#b23730" stop-opacity="0.2" />
-      <stop offset="1" stop-color="#d2473f" stop-opacity="0.5" />
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.8" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.35" />
     </linearGradient>
     <filter id="fd-glow" x="-10%" y="-10%" width="120%" height="120%">
       <feGaussianBlur stdDeviation="0.6" />

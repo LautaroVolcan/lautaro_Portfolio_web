@@ -65,6 +65,7 @@ const ogImage = new URL(image, Astro.site);
     <slot name="head" />
   </head>
   <body id="top">
+    <canvas class="bg-field" data-bg-field aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">{ui[lang].skip}</a>
     <Header current={current} lang={lang} alt={alt} />
     <main id="main">

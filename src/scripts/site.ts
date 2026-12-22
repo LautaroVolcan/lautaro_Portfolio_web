@@ -96,6 +96,7 @@ if (window.matchMedia('(hover: hover)').matches) {
 
 import { initRobotHero } from './robot-hero';
 import { initDecode } from './decode';
+import { initBgField } from './bg-field';
 
 const heroEl = document.querySelector<HTMLElement>('[data-robot-hero]');
 // @ts-expect-error: not in every TS lib yet
@@ -109,6 +110,15 @@ if (heroEl && !reduceMotion && !navigator.connection?.saveData) {
 }
 
 initDecode();
+
+// interactive background behind every page
+const bgCanvas = document.querySelector<HTMLCanvasElement>('[data-bg-field]');
+// @ts-expect-error: not in every TS lib yet
+if (bgCanvas && !navigator.connection?.saveData) {
+  const startBg = () => initBgField(bgCanvas);
+  if (document.readyState === 'complete') setTimeout(startBg, 50);
+  else window.addEventListener('load', () => setTimeout(startBg, 50), { once: true });
+}
 
 // --- Work tabs: Art / Films / Commercial -------------------------------------------------------
 
