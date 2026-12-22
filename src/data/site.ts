@@ -21,7 +21,17 @@ export const site = {
 
 export const hero = {
   greeting: "Hello, I'm Lautaro",
-  lines: ['Video Designer', 'and Multimedia Artist.'],
+  /** The first line is the strong one; the second is set lighter. */
+  lines: ['I direct the machine.', 'Video, motion and AI imagery.'],
+  lead: 'Creative and multimedia designer in Barcelona. I take ideas from the brief to the finished piece, use AI where it adds speed, and keep story, rhythm and taste in my hands.',
+};
+
+/** The studio, mentioned in About and in the footer. */
+export const studio = {
+  name: 'croscat studio',
+  url: 'https://lautarovolcan.github.io/croscatstudio/',
+  about: 'I also run croscat studio, a small media studio in Barcelona for video, websites and training.',
+  footer: 'Founder of croscat studio',
 };
 
 export const about = {

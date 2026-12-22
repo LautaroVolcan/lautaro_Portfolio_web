@@ -1,7 +1,7 @@
 ---
 import { copy, href, ui, type Lang } from '../i18n';
 const { lang = 'en' } = Astro.props as { lang?: Lang };
-const { site } = copy(lang);
+const { site, studio } = copy(lang);
 const t = ui[lang];
 const year = new Date().getFullYear();
 ---
@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
         </a>
         <p class="site-footer__role">{t.footerRole}</p>
         <a class="site-footer__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="site-footer__studio mono"><a href={studio.url} target="_blank" rel="noopener">{studio.footer} ↗</a></p>
       </div>
       <nav class="site-footer__col mono" aria-label={t.footerNav}>
         <p class="site-footer__h">{t.footerNav}</p>

@@ -57,7 +57,7 @@ const nextThumb = nextData ? await getImage({ src: nextData.cover, width: 640, f
         <div class="project__intro">
           <a class="back mono" href={href(lang, `/#work-${p.section}`)}>← {section.label}</a>
           <Label n={index + 1} text={`${section.label} · ${p.category}`} />
-          <h1>{p.title}</h1>
+          <h1><span data-decode>{p.title}</span></h1>
           <p class="project__summary">{p.summary}</p>
         </div>
 
