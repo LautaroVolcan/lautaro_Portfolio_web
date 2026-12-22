@@ -35,12 +35,15 @@ export function computeCover(section: HTMLElement): Cover {
     return { s, x, y, bottom: Math.min(H, y + IMG.h * s), maxY: H, mobile: false };
   }
 
-  const s = Math.min((H * 0.4) / (0.8 * IMG.h), (W * 0.62) / (0.31 * IMG.w));
-  const y = 80 - HEAD_TOP * IMG.h * s;
-  const maxY = copy ? copy.top - r.top - 14 : H;
+  // phones: head and shoulders fill the band above the copy, centred; they fade out behind the greeting
+  const copyTop = copy ? copy.top - r.top : H * 0.55;
+  const headTop = HEADER_H + 10;
+  let s = (copyTop + 30 - headTop) / (0.87 * IMG.h);
+  s = Math.min(s, (W * 0.84) / ((HEAD_SPAN.x1 - HEAD_SPAN.x0) * IMG.w));
+  const y = headTop - HEAD_TOP * IMG.h * s;
   return {
     s, x: W * 0.5 - HEAD.x * IMG.w * s, y,
-    bottom: Math.min(y + 0.86 * IMG.h * s, maxY + 60), maxY, mobile: true,
+    bottom: Math.min(y + IMG.h * s, copyTop + 40), maxY: copyTop - 8, mobile: true,
   };
 }
 

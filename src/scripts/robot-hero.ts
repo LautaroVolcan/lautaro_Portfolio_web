@@ -338,7 +338,7 @@ export function initRobotHero(section: HTMLElement) {
     // intro: a plain fade-in; scroll: dims (and recedes via CSS)
     const fade = easeOut(Math.min(1, t / 1.2));
     const s = state.scroll;
-    const dim = (state.mobile ? 0.9 : 1) * (1 - s * 0.65);
+    const dim = 1 - s * 0.65;
 
     updateTrackers(now);
     const rects = drawHud(now, Math.max(0, 1 - s * 2.2) * Math.min(1, t / 1.2));

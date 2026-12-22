@@ -122,7 +122,9 @@ export function initBgField(canvas: HTMLCanvasElement) {
   if (!gl) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // full strength behind the hero; quieter on pages that are mostly reading (projects)
-  const gain = document.querySelector('[data-robot-hero]') ? 1 : 0.5;
+  // phones: quieter still, since there is no cursor and the text sits right on top
+  const small = window.matchMedia('(max-width: 899px)').matches;
+  const gain = (document.querySelector('[data-robot-hero]') ? 1 : 0.5) * (small ? 0.5 : 1);
 
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;

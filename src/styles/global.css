@@ -661,16 +661,24 @@ html[lang='es'] .hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.3rem); }
 @keyframes blink { to { visibility: hidden; } }
 
 /* phones: the head sits on top, the copy below it */
+/* phones: the robot gets its own band at the top (head and shoulders), the copy goes underneath it */
 @media (max-width: 899px) {
-  .hero { justify-content: flex-end; padding-bottom: 5.5rem; }
-  .hero__still:not(.is-placed) { /* first guess on phones, before robot-frame.ts runs */
-    --w: min(88.9svh, 200vw);
+  :root { --robot-band: min(54svh, 118vw); }
+  .hero { justify-content: flex-start; min-height: 0; padding-top: calc(var(--header-h) + var(--robot-band)); }
+  .hero__still:not(.is-placed) { /* first guess, before robot-frame.ts runs */
+    --w: calc((var(--robot-band) + 20px) / 0.87 * 1.7778);
     left: calc(50vw - var(--w) * 0.765);
     top: calc(80px - var(--w) * 0.5625 * 0.03);
-    --fade-end: calc(var(--w) * 0.5625 * 0.8);
+    --fade-end: calc(var(--robot-band) + 40px);
   }
-  .hero::after { background: radial-gradient(120% 80% at 50% 25%, transparent 50%, rgba(0, 0, 0, 0.5) 100%); }
+  .hero::after { background: radial-gradient(130% 70% at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
+  .hero h1 { font-size: clamp(2.1rem, 10vw, 2.9rem); }
+  html[lang='es'] .hero h1 { font-size: clamp(2rem, 9.4vw, 2.7rem); }
+  .hero__greeting { margin-bottom: 1rem; }
+  .hero__lead { font-size: 1rem; margin-top: 1.25rem; }
+  .hero__actions { margin-top: 1.75rem; }
   .hero__actions .btn--ghost { display: none; }
+  .hero__bar { position: static; margin-top: 2.5rem; }
 }
 
 /* ==========================================================================
@@ -736,7 +744,7 @@ body::after { /* grain: a noise tile, jumped around in steps so it flickers like
 :root { --sheet-r: 28px; }
 @media (max-width: 640px) { :root { --sheet-r: 20px; } }
 .hero { padding-bottom: var(--sheet-r); }
-@media (max-width: 899px) { .hero { padding-bottom: calc(5.5rem + var(--sheet-r)); } }
+@media (max-width: 899px) { .hero { padding-bottom: calc(1.5rem + var(--sheet-r)); } }
 .section {
   position: relative;
   border-top: 0;
